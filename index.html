@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIB DIGITAL SHOP - Client Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
+        body { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); color: #fff; min-height: 100vh; }
+        
+        .page-tab { display: none; }
+        .page-tab.active { display: block; }
+
+        /* লগইন স্ক্রিন */
+        .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .login-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 15px; padding: 30px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); text-align: center; }
+        .login-card h2 { color: #ffcc00; margin-bottom: 10px; font-size: 1.8rem; }
+        .login-card p { color: #ddd; font-size: 0.95rem; margin-bottom: 25px; }
+
+        /* বাটন গ্রুপ */
+        .auth-btn-group { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+        .btn-auth-login { background: linear-gradient(90deg, #00c6ff, #0072ff); color: white; border: none; padding: 12px; font-size: 1.1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn-auth-register { background: linear-gradient(90deg, #25d366, #128c7e); color: white; border: none; padding: 12px; font-size: 1.1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn-auth-login:hover, .btn-auth-register:hover { opacity: 0.9; transform: scale(1.01); }
+
+        /* ক্লায়েন্ট ইন্টারফেস */
+        .notice-bar { background: #ffcc00; color: #000; font-weight: bold; padding: 6px 0; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .top-banner-img { width: 100%; max-width: 800px; margin: 15px auto 0 auto; display: block; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); padding: 0 10px; }
+        header { padding: 15px; text-align: center; }
+        .main-title { background: #ffcc00; color: #000; padding: 10px 20px; display: inline-block; font-size: 1.8rem; font-weight: bold; border-radius: 5px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+
+        .profile-bar { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); max-width: 1200px; margin: 10px auto; width: 90%; border-radius: 10px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; gap: 10px; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-info i { font-size: 2.2rem; color: #ffcc00; }
+        .balance-box { background: rgba(0, 0, 0, 0.3); padding: 8px 15px; border-radius: 20px; border: 1px solid #ffcc00; font-weight: bold; font-size: 1.1rem; }
+        .balance-box span { color: #25d366; font-weight: 700; }
+        .nav-buttons { display: flex; gap: 10px; }
+        .btn-nav { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.2s; }
+        .btn-add-fund { background: #25d366; color: #fff; }
+        .btn-history { background: #7a00ff; color: #fff; }
+        .btn-profile { background: #0088cc; color: #fff; }
+        .btn-logout { background: #ef4444; color: #fff; padding: 8px 12px; }
+
+        .container { max-width: 1200px; margin: 10px auto; padding: 0 20px; width: 100%; }
+        .category-section { margin-bottom: 35px; }
+        .category-title { font-size: 1.5rem; color: #ffcc00; margin-bottom: 15px; border-left: 5px solid #ffcc00; padding-left: 10px; }
+        
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        
+        /* কালারফুল সার্ভিস বাটন (উন্নত ৩ডি এবং অ্যানিমেটেড ডিজাইন) */
+        .service-card { 
+            background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            border: 1px solid rgba(255, 255, 255, 0.25); 
+            border-radius: 12px; 
+            padding: 20px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            cursor: pointer; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* হোভার করলে জুমিং ও গ্লোয়িং অ্যানিমেশন */
+        .service-card:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 12px 25px rgba(0, 198, 255, 0.5); 
+            border-color: #00c6ff; 
+            background: linear-gradient(135deg, #2a5298, #1e3c72); 
+        }
+
+        /* বাটনে ক্লিক করার স্পর্শ অনুভূতি (Active State) */
+        .service-card:active {
+            transform: translateY(-2px) scale(0.98);
+            box-shadow: 0 5px 10px rgba(0, 198, 255, 0.3);
+            background: linear-gradient(135deg, #0f2027, #203a43);
+        }
+
+        .icon-box { 
+            background: linear-gradient(135deg, #ffcc00, #ffa500); 
+            color: #000; 
+            width: 55px; 
+            height: 55px; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            font-size: 1.6rem; 
+            flex-shrink: 0; 
+            box-shadow: 0 4px 10px rgba(255, 204, 0, 0.4);
+            transition: transform 0.5s ease;
+        }
+
+        /* কার্ড হোভার করলে আইকন স্পিন করবে */
+        .service-card:hover .icon-box {
+            transform: rotate(360deg);
+        }
+
+        .service-info h3 { font-size: 1.2rem; color: #ffffff; margin-bottom: 3px; font-weight: 700; }
+        .service-info p { font-size: 1rem; color: #ffcc00; font-weight: bold; }
+
+        /* মডালসমূহ */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px 0; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box { background: #1a2a3a; border: 2px solid #ffcc00; border-radius: 15px; padding: 25px; width: 90%; max-width: 480px; position: relative; transform: scale(0.8); transition: transform 0.3s ease; max-height: 90vh; overflow-y: auto; }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .close-btn { position: absolute; top: 15px; right: 15px; font-size: 1.5rem; color: #fff; cursor: pointer; }
+        .modal-box h2 { color: #ffcc00; margin-bottom: 15px; text-align: center; font-size: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; color: #ccc; font-size: 0.95rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; border-radius: 6px; font-size: 1rem; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #ffcc00; }
+
+        .method-container { display: flex; gap: 10px; margin-bottom: 15px; }
+        .method-box { flex: 1; border: 2px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; background: rgba(0,0,0,0.2); }
+        .method-box img { width: 50px; height: auto; display: block; margin: 0 auto 5px auto; }
+        .method-box.bkash.active { border-color: #e2136e; background: rgba(226, 19, 110, 0.15); }
+        .method-box.nagad.active { border-color: #f37022; background: rgba(243, 112, 34, 0.15); }
+        
+        .instruction-box { background: rgba(0, 0, 0, 0.4); border-left: 4px solid #ffcc00; padding: 12px; border-radius: 4px; margin-bottom: 15px; display: none; }
+        .instruction-box.active { display: block; }
+        .number-display { font-size: 1.2rem; font-weight: bold; color: #ffcc00; display: flex; justify-content: space-between; align-items: center; margin-top: 5px;}
+        .copy-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 2px 8px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
+
+        .submit-btn { width: 100%; background: linear-gradient(90deg, #ff0055, #7a00ff); color: white; border: none; padding: 12px; font-size: 1.1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .submit-btn:hover { opacity: 0.95; transform: scale(1.01); }
+        
+        .history-list { max-height: 250px; overflow-y: auto; margin-top: 10px; }
+        .history-item { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #ffcc00; font-size: 0.9rem;}
+        .history-item span { display: block; color: #aaa; font-size: 0.8rem; margin-top: 4px; }
+
+        .floating-support { position: fixed; bottom: 30px; right: 20px; display: flex; flex-direction: column; gap: 12px; z-index: 999; }
+        .support-btn { width: 55px; height: 55px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; color: #fff; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.2s; }
+        .support-btn:hover { transform: scale(1.1); }
+        .sp-whatsapp { background: #25D366; }
+        .sp-telegram { background: #0088cc; }
+
+        footer { background: #0b131a; text-align: center; padding: 15px; border-top: 2px solid rgba(255,255,255,0.1); margin-top: 40px; }
+        footer span { color: #ffcc00; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="scrLogin" class="page-tab">
+        <div class="login-wrapper">
+            <div class="login-card">
+                <h2>SIB DIGITAL SHOP</h2>
+                <p>লগইন করতে বা নতুন অ্যাকাউন্ট খুলতে তথ্য দিন</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> আপনার পূর্ণ নাম (শুধু রেজিস্ট্রেশনের জন্য):</label>
+                        <input type="text" id="txtAuthName" placeholder="যেমন: মিছবাহ উদ্দিন">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> মোবাইল নম্বর:</label>
+                        <input type="tel" id="txtAuthPhone" placeholder="01XXXXXXXXX" pattern="[0-9]{11}" title="১১ ডিজিটের মোবাইল নম্বর দিন" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> পাসওয়ার্ড:</label>
+                        <input type="password" id="txtAuthPassword" placeholder="আপনার সিক্রেট পাসওয়ার্ড দিন" required>
+                    </div>
+                    
+                    <div class="auth-btn-group">
+                        <button type="button" id="btnSubmitLogin" class="btn-auth-login"><i class="fa-solid fa-right-to-bracket"></i> অ্যাকাউন্ট লগইন করুন</button>
+                        <button type="button" id="btnSubmitRegister" class="btn-auth-register"><i class="fa-solid fa-user-plus"></i> নতুন অ্যাকাউন্ট তৈরি করুন</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="tabClient" class="page-tab">
+        <div class="notice-bar">
+            <marquee id="scrollingNotice" behavior="scroll" direction="left">লোড হচ্ছে...</marquee>
+        </div>
+
+        <img src="https://cdn.phototourl.com/free/2026-06-19-c50efcd5-4f75-4fe3-ad0b-eede3e20b24a.png" alt="SIB DIGITAL SHOP" class="top-banner-img">
+
+        <header>
+            <div class="main-title">SOUROV IT BANGLADESH ডিজিটাল সার্ভিস</div>
+        </header>
+
+        <div class="profile-bar">
+            <div class="user-info">
+                <i class="fa-solid fa-circle-user"></i>
+                <div>
+                    <strong id="lblUserName">ডিজিটাল কাস্টমার</strong><br>
+                    <small id="lblUserPhone">01XXXXXXXXX</small>
+                </div>
+            </div>
+            <div class="balance-box">ব্যালেন্স: <span id="lblBalance">৳০</span></div>
+            <div class="nav-buttons">
+                <button class="btn-nav btn-add-fund" id="btnOpenFund"><i class="fa-solid fa-wallet"></i> এড ফান্ড</button>
+                <button class="btn-nav btn-history" id="btnOpenHistory"><i class="fa-solid fa-clock-rotate-left"></i> হিস্টোরি</button>
+                <button class="btn-nav btn-profile" id="goToProfileBtn"><i class="fa-solid fa-user-gear"></i> প্রোফাইল</button>
+                <button class="btn-nav btn-logout" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+
+        <div class="container" id="dynamicContainer"></div>
+
+        <div class="floating-support">
+            <a href="https://wa.me/2180920511821" target="_blank" class="support-btn sp-whatsapp"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="https://t.me/misbahuddinrabel" target="_blank" class="support-btn sp-telegram"><i class="fa-brands fa-telegram"></i></a>
+        </div>
+
+        <!-- অর্ডার মডাল -->
+        <div class="modal-overlay" id="orderModal">
+            <div class="modal-box">
+                <i class="fa-solid fa-xmark close-btn" data-close="orderModal"></i>
+                <h2>নতুন অর্ডার ফরম</h2>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label>সার্ভিসের নাম:</label>
+                        <input type="text" id="orderServiceType" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>সার্ভিস মূল্য (টাকা):</label>
+                        <input type="number" id="orderPrice" readonly style="color: #ffcc00; font-weight: bold;">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> কাস্টমারের নাম:</label>
+                        <input type="text" id="orderCustomerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> মোবাইল নম্বর:</label>
+                        <input type="tel" id="orderCustomerPhone" placeholder="01XXXXXXXXX" pattern="[0-9]{11}" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-brands fa-whatsapp"></i> হোয়াটসঅ্যাপ নম্বর:</label>
+                        <input type="tel" id="orderWhatsappPhone" placeholder="01XXXXXXXXX" pattern="[0-9]{11}" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-file-medical"></i> কাজের বিবরণ (NID নম্বর/তথ্য):</label>
+                        <textarea id="orderDetails" rows="3" placeholder="কাজের প্রয়োজনীয় তথ্য এখানে লিখুন..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">অর্ডার কনফার্ম করুন</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="fundModal">
+            <div class="modal-box">
+                <i class="fa-solid fa-xmark close-btn" data-close="fundModal"></i>
+                <h2>অটোমেটিক অ্যাড ফান্ড গেটওয়ে</h2>
+                <div class="method-container">
+                    <div class="method-box bkash" id="payBkash"><img src="https://pathao.com/wp-content/uploads/2019/03/bkash-logo.png" alt="bKash"><span>বিকাশ</span></div>
+                    <div class="method-box nagad" id="payNagad"><img src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad"><span>নগদ</span></div>
+                </div>
+                <div class="instruction-box" id="fundInstructionBox"><p>নিচের নাম্বারে টাকা <strong>Send Money</strong> করুন:</p><div class="number-display"><span id="targetNumber">01724521399</span><button class="copy-btn" id="btnCopyNum">কপি</button></div></div>
+                <form id="fundForm">
+                    <input type="hidden" id="selectedFundMethod" required>
+                    <div class="form-group"><label>যে নম্বর থেকে টাকা পাঠিয়েছেন:</label><input type="tel" id="fundSender" required></div>
+                    <div class="form-group"><label>টাকার পরিমাণ:</label><input type="number" id="fundAmount" required></div>
+                    <div class="form-group"><label>ট্রানজেকশন আইডি (TrxID):</label><input type="text" id="fundTrxId" required style="text-transform: uppercase;"></div>
+                    <button type="submit" class="submit-btn">অ্যাড ফান্ড রিকোয়েস্ট পাঠান</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="historyModal">
+            <div class="modal-box" style="max-width: 550px;">
+                <i class="fa-solid fa-xmark close-btn" data-close="historyModal"></i>
+                <h2>আপনার অ্যাকাউন্ট ট্র্যাকিং হিস্টোরি</h2>
+                <h3 style="color:#ffcc00; margin-top:10px; font-size: 1.1rem;">অর্ডার হিস্টোরি (সর্বশেষ ১০টি)</h3>
+                <div class="history-list" id="orderHistoryContainer"></div>
+                <h3 style="color:#25d366; margin-top:15px; font-size: 1.1rem;">অ্যাড ফান্ড হিস্টোরি (সর্বশেষ ১০টি)</h3>
+                <div class="history-list" id="fundHistoryContainer"></div>
+            </div>
+        </div>
+
+        <footer><p>Powered by: <span>sourov it Bangladesh</span></p></footer>
+    </div>
+
+    <div id="tabProfile" class="page-tab">
+        <div class="login-wrapper">
+            <div class="login-card" style="max-width: 450px; background: rgba(30, 41, 59, 0.7); border: 2px solid #ffcc00;">
+                <h2><i class="fa-solid fa-user-gear" style="color: #ffcc00;"></i> প্রোফাইল সেটিংস</h2>
+                <p>আপনার নাম, মোবাইল নম্বর ও পাসওয়ার্ড পরিবর্তন করুন</p>
+                <form id="profileUpdateForm">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> নতুন পূর্ণ নাম:</label>
+                        <input type="text" id="txtProfileName" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> নতুন মোবাইল নম্বর:</label>
+                        <input type="tel" id="txtProfilePhone" pattern="[0-9]{11}" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> নতুন পাসওয়ার্ড:</label>
+                        <input type="password" id="txtProfilePassword" required>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button type="button" class="btn-nav btn-history" style="flex: 1; padding: 12px;" id="btnProfileBack">ফিরে যান</button>
+                        <button type="submit" class="submit-btn" style="flex: 2; margin-top: 0;">সেভ করুন</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+        import { getDatabase, ref, set, get, update, child, onValue, push } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4SMyuXBkWSiu05sOp4deI0gxB-ttqh7w",
+            authDomain: "miiop-df439.firebaseapp.com",
+            databaseURL: "https://miiop-df439-default-rtdb.firebaseio.com",
+            projectId: "miiop-df439",
+            storageBucket: "miiop-df439.firebasestorage.app",
+            messagingSenderId: "335417826854",
+            appId: "1:335417826854:android:a87206b8dc826271a490e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const TELEGRAM_BOT_TOKEN = '8509340994:AAGrsuxuBbLdd5pI7yL8ObOcz3ROjeNtHi0'; 
+        const TELEGRAM_CHAT_ID = '6305775446'; 
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function checkUserSession() {
+            const userPhone = localStorage.getItem('sib_user_phone');
+            if (userPhone) {
+                onValue(ref(db, `users/${userPhone}`), (snapshot) => {
+                    const userData = snapshot.val();
+                    if(userData) {
+                        document.getElementById('lblUserName').innerText = userData.name;
+                        document.getElementById('lblUserPhone').innerText = userPhone;
+                        document.getElementById('lblBalance').innerText = '৳' + (userData.balance || 0);
+                        switchTab('tabClient');
+                    } else {
+                        handleLogoutQuietly();
+                    }
+                });
+                startLiveOrderTracker(userPhone);
+            } else {
+                switchTab('scrLogin');
+            }
+        }
+
+        function handleLogoutQuietly() {
+            localStorage.removeItem('sib_user_phone');
+            switchTab('scrLogin');
+        }
+
+        document.getElementById('btnSubmitLogin').onclick = async () => {
+            const phone = document.getElementById('txtAuthPhone').value.trim();
+            const password = document.getElementById('txtAuthPassword').value.trim();
+
+            if(!phone || !password || phone.length !== 11) {
+                alert("সঠিক মোবাইল নম্বর এবং পাসওয়ার্ড দিন!");
+                return;
+            }
+
+            const userRef = ref(db, `users/${phone}`);
+            const snapshot = await get(userRef);
+
+            if (snapshot.exists()) {
+                const existingUser = snapshot.val();
+                if (existingUser.password === password) {
+                    localStorage.setItem('sib_user_phone', phone);
+                    sendTelegram(`👤 *ইউজার লগইন করেছেন*\n\n📝 *নাম:* ${existingUser.name}\n📱 *মোবাইল:* ${phone}`);
+                    checkUserSession();
+                } else {
+                    alert("ভুল পাসওয়ার্ড!");
+                }
+            } else {
+                alert("এই নম্বরে কোনো অ্যাকাউন্ট নেই! অনুগ্রহ করে নাম লিখে নতুন অ্যাকাউন্ট তৈরি করুন।");
+            }
+        };
+
+        document.getElementById('btnSubmitRegister').onclick = async () => {
+            const name = document.getElementById('txtAuthName').value.trim();
+            const phone = document.getElementById('txtAuthPhone').value.trim();
+            const password = document.getElementById('txtAuthPassword').value.trim();
+
+            if(!name || !phone || !password || phone.length !== 11) {
+                alert("রেজিস্ট্রেশন করতে নাম, ১১ ডিজিটের মোবাইল নম্বর এবং পাসওয়ার্ড সম্পূর্ণ পূরণ করুন!");
+                return;
+            }
+
+            const userRef = ref(db, `users/${phone}`);
+            const snapshot = await get(userRef);
+
+            if (snapshot.exists()) {
+                alert("এই নম্বরটি দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি করা আছে! লগইন করার চেষ্টা করুন।");
+            } else {
+                const newUser = { name: name, password: password, balance: 0, phone: phone };
+                await set(userRef, newUser);
+                localStorage.setItem('sib_user_phone', phone);
+                sendTelegram(`🆕 *নতুন ইউজার রেজিস্টার্ড*\n\n📝 *নাম:* ${name}\n📱 *মোবাইল:* ${phone}`);
+                alert("আপনার অ্যাকাউন্টটি সফলভাবে তৈরি হয়েছে!");
+                checkUserSession();
+            }
+        };
+
+        onValue(ref(db, 'notice'), (snapshot) => {
+            document.getElementById('scrollingNotice').innerText = snapshot.val() || 'SIB Digital Shop এ স্বাগতম!';
+        });
+
+        // 🛠️ ফিক্সড লাইভ সার্ভিস রেন্ডারিং (appendChild মেথড ব্যবহার করে ইভেন্ট ঠিক রাখা হয়েছে)
+        onValue(ref(db, 'categories'), (snapshot) => {
+            const container = document.getElementById('dynamicContainer');
+            container.innerHTML = "";
+            const categories = snapshot.val();
+            if(!categories) {
+                container.innerHTML = "<p style='text-align:center; color:#aaa;'>কোনো সার্ভিস উপলব্ধ নেই।</p>";
+                return;
+            }
+
+            Object.keys(categories).forEach(catId => {
+                const catData = categories[catId];
+                
+                const catSection = document.createElement('div');
+                catSection.className = "category-section";
+                
+                const catTitle = document.createElement('h2');
+                catTitle.className = "category-title";
+                catTitle.innerText = catData.name;
+                catSection.appendChild(catTitle);
+                
+                const grid = document.createElement('div');
+                grid.className = "services-grid";
+
+                if(catData.services) {
+                    Object.keys(catData.services).forEach(sId => {
+                        const service = catData.services[sId];
+                        const card = document.createElement('div');
+                        card.className = "service-card";
+                        
+                        card.innerHTML = `
+                            <div class="icon-box"><i class="fa-solid fa-bolt"></i></div>
+                            <div class="service-info">
+                                <h3>${service.name}</h3>
+                                <p>মূল্য: ৳${service.price}</p>
+                            </div>
+                        `;
+                        
+                        // ইভেন্ট লিসেনার সরাসরি নোডের ওপর অ্যাসাইন করা হলো (যা ওয়ান-ক্লিকে মডাল ওপেন নিশ্চিত করবে)
+                        card.onclick = () => {
+                            const userPhone = localStorage.getItem('sib_user_phone');
+                            get(ref(db, `users/${userPhone}`)).then(uSnap => {
+                                document.getElementById('orderServiceType').value = service.name;
+                                document.getElementById('orderPrice').value = service.price;
+                                if(uSnap.exists()){
+                                    document.getElementById('orderCustomerName').value = uSnap.val().name;
+                                }
+                                document.getElementById('orderCustomerPhone').value = userPhone;
+                                document.getElementById('orderWhatsappPhone').value = userPhone;
+                                openModal('orderModal');
+                            });
+                        };
+                        grid.appendChild(card);
+                    });
+                } else {
+                    grid.innerHTML = '<p style="color:#aaa; padding: 10px;">কোনো সার্ভিস নেই</p>';
+                }
+                
+                catSection.appendChild(grid);
+                container.appendChild(catSection);
+            });
+        });
+
+        // অর্ডার সাবমিশন প্রসেস
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const service = document.getElementById('orderServiceType').value;
+            const price = parseFloat(document.getElementById('orderPrice').value);
+            const name = document.getElementById('orderCustomerName').value.trim();
+            const phone = document.getElementById('orderCustomerPhone').value.trim();
+            const whatsapp = document.getElementById('orderWhatsappPhone').value.trim();
+            const details = document.getElementById('orderDetails').value.trim();
+            
+            const sessionPhone = localStorage.getItem('sib_user_phone');
+            const userRef = ref(db, `users/${sessionPhone}`);
+            const uSnap = await get(userRef);
+            const currentBalance = uSnap.val().balance || 0;
+
+            if (currentBalance < price) {
+                alert("পর্যাপ্ত ব্যালেন্স নেই! দয়া করে ফান্ড এড করুন।");
+                return;
+            }
+
+            // ব্যালেন্স মাইনাস
+            await update(userRef, { balance: currentBalance - price });
+
+            const newOrderRef = push(ref(db, 'orders'));
+            await set(newOrderRef, {
+                id: newOrderRef.key, service, price, customerName: name, customerPhone: phone, whatsappPhone: whatsapp, details, status: 'Pending', accountOwner: sessionPhone, timestamp: Date.now()
+            });
+
+            sendTelegram(`🔔 *নতুন অর্ডার এসেছে*\n\n👤 *গ্রাহকের নাম:* ${name}\n💼 *সার্ভিস:* ${service}\n💵 *মূল্য:* ৳${price}\n📱 *মোবাইল:* ${phone}\n💬 *হোয়াটসঅ্যাপ:* ${whatsapp}\n📝 *বিবরণ:* ${details}`);
+            alert("অর্ডারটি সফলভাবে সাবমিট হয়েছে!");
+            closeModal('orderModal');
+            document.getElementById('orderDetails').value = "";
+        });
+
+        function startLiveOrderTracker(userPhone) {
+            const ordersRef = ref(db, 'orders');
+            onValue(ordersRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    Object.values(data).forEach(order => {
+                        if (order.accountOwner === userPhone || order.customerPhone === userPhone) {
+                            const upperStatus = order.status ? order.status.toUpperCase() : '';
+                            if (upperStatus === 'APPROVED' || upperStatus === 'SUCCESS' || upperStatus === 'COMPLETED') {
+                                const storageKey = `alerted_order_${order.id}`;
+                                if (!sessionStorage.getItem(storageKey)) {
+                                    sessionStorage.setItem(storageKey, 'true');
+                                    alert(`🎉 অভিনন্দন! আপনার "${order.service}" অর্ডারটি সফলভাবে কনফার্ম (Approved) করা হয়েছে।`);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        document.getElementById('fundForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const method = document.getElementById('selectedFundMethod').value;
+            const sender = document.getElementById('fundSender').value;
+            const amount = parseFloat(document.getElementById('fundAmount').value);
+            const trxId = document.getElementById('fundTrxId').value.toUpperCase();
+            const userPhone = localStorage.getItem('sib_user_phone');
+
+            if(!method) { alert("বিকাশ বা নগদ সিলেক্ট করুন!"); return; }
+
+            const newFundRef = push(ref(db, 'funds'));
+            await set(newFundRef, {
+                id: newFundRef.key, method, sender, amount, trxId, status: 'Pending', userPhone, timestamp: Date.now()
+            });
+
+            sendTelegram(`💰 *নতুন ফান্ড রিকোয়েস্ট*\n\n💳 *মেথড:* ${method}\n💵 *পরিমাণ:* ৳${amount}\n🆔 *TrxID:* ${trxId}`);
+            alert("রিকোয়েস্ট পাঠানো হয়েছে, এডমিন ভেরিফিকেশনের জন্য অপেক্ষা করুন।");
+            closeModal('fundModal');
+            document.getElementById('fundForm').reset();
+        });
+
+        document.getElementById('btnOpenHistory').onclick = async () => {
+            const userPhone = localStorage.getItem('sib_user_phone');
+            openModal('historyModal');
+
+            onValue(ref(db, 'orders'), (snapshot) => {
+                const container = document.getElementById('orderHistoryContainer');
+                container.innerHTML = "";
+                const data = snapshot.val();
+                if(data) {
+                    Object.values(data).filter(o => o.accountOwner === userPhone || o.customerPhone === userPhone).reverse().slice(0, 10).forEach(v => {
+                        container.innerHTML += `<div class="history-item"><strong>${v.service} (৳${v.price})</strong><span>স্ট্যাটাস: ${v.status}</span></div>`;
+                    });
+                }
+            });
+
+            onValue(ref(db, 'funds'), (snapshot) => {
+                const container = document.getElementById('fundHistoryContainer');
+                container.innerHTML = "";
+                const data = snapshot.val();
+                if(data) {
+                    Object.values(data).filter(f => f.userPhone === userPhone).reverse().slice(0, 10).forEach(v => {
+                        container.innerHTML += `<div class="history-item"><strong>${v.method} - ৳${v.amount}</strong><span>স্ট্যাটাস: ${v.status}</span></div>`;
+                    });
+                }
+            });
+        };
+
+        document.getElementById('goToProfileBtn').onclick = async () => {
+            const userPhone = localStorage.getItem('sib_user_phone');
+            const snap = await get(ref(db, `users/${userPhone}`));
+            if(snap.exists()) {
+                document.getElementById('txtProfileName').value = snap.val().name;
+                document.getElementById('txtProfilePhone').value = userPhone;
+                document.getElementById('txtProfilePassword').value = snap.val().password;
+                switchTab('tabProfile');
+            }
+        };
+
+        document.getElementById('profileUpdateForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const oldPhone = localStorage.getItem('sib_user_phone');
+            const newName = document.getElementById('txtProfileName').value.trim();
+            const newPhone = document.getElementById('txtProfilePhone').value.trim();
+            const newPassword = document.getElementById('txtProfilePassword').value.trim();
+
+            const snap = await get(ref(db, `users/${oldPhone}`));
+            const currentBalance = snap.val().balance || 0;
+
+            if (oldPhone !== newPhone) {
+                const checkNewSnap = await get(ref(db, `users/${newPhone}`));
+                if(checkNewSnap.exists()) {
+                    alert("এই নম্বরটি ইতিমধ্যে রেজিস্টার্ড করা আছে!");
+                    return;
+                }
+                await set(ref(db, `users/${newPhone}`), { name: newName, password: newPassword, balance: currentBalance, phone: newPhone });
+                await set(ref(db, `users/${oldPhone}`), null);
+            } else {
+                await update(ref(db, `users/${oldPhone}`), { name: newName, password: newPassword });
+            }
+
+            localStorage.setItem('sib_user_phone', newPhone);
+            alert("প্রোফাইল আপডেট হয়েছে!");
+            checkUserSession();
+        });
+
+        document.getElementById('btnOpenFund').onclick = () => openModal('fundModal');
+        document.getElementById('payBkash').onclick = () => {
+            document.getElementById('selectedFundMethod').value = 'bKash';
+            document.querySelectorAll('.method-box').forEach(b => b.classList.remove('active'));
+            document.getElementById('payBkash').classList.add('active');
+            document.getElementById('fundInstructionBox').classList.add('active');
+        };
+        document.getElementById('payNagad').onclick = () => {
+            document.getElementById('selectedFundMethod').value = 'Nagad';
+            document.querySelectorAll('.method-box').forEach(b => b.classList.remove('active'));
+            document.getElementById('payNagad').classList.add('active');
+            document.getElementById('fundInstructionBox').classList.add('active');
+        };
+        document.getElementById('btnCopyNum').onclick = () => {
+            navigator.clipboard.writeText(document.getElementById('targetNumber').innerText);
+            alert('নাম্বার kopi হয়েছে!');
+        };
+        document.getElementById('btnProfileBack').onclick = () => switchTab('tabClient');
+        document.getElementById('btnLogout').onclick = () => {
+            if(confirm("লগআউট করতে চান?")) handleLogoutQuietly();
+        };
+
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.onclick = () => closeModal(btn.getAttribute('data-close'));
+        });
+
+        function sendTelegram(text) {
+            fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'Markdown' })
+            }).catch(e => console.log(e));
+        }
+
+        checkUserSession();
+    </script>
+</body>
+</html>
